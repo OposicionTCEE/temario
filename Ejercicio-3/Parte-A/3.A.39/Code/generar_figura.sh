@@ -17,7 +17,7 @@ cat > "$TMP/wrap.tex" <<'TEX'
 \usepackage{tikz}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\usetikzlibrary{matrix,positioning,calc,fit,arrows.meta,decorations.pathreplacing}
+\usetikzlibrary{matrix,positioning,calc,fit,arrows.meta,decorations.pathreplacing,patterns}
 \begin{document}
 \hoffset=-1in \voffset=-1in
 \newsavebox{\fig}
