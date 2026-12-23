@@ -97,7 +97,7 @@ print("  directa:", sp.simplify(ETstar - ETcn - tot) == 0)
 dtot = sp.diff(tot, Dc)
 print("  d total/dDelta =", sp.factor(dtot), "; se anula en Delta =", sp.solve(dtot, Dc))
 print("  total en Delta = A/2:", sp.simplify(tot.subs(Dc, Am/2)), " (monopolio de la 1: A^2/(8b))")
-print("  total en Delta = 4A/11:", sp.simplify(tot.subs(Dc, 4*Am/11)), "=", float(sp.simplify(tot.subs({Dc: 4*Am/11, Am: 1, b: 1}))))
+print("  total en Delta = 4A/11:", sp.simplify(tot.subs(Dc, 4*Am/11)), "=", float(tot.subs(Dc, 4*Am/11).subs({Am: 1, b: 1})))
 cruce = sp.solve(sp.Eq(tot, Am**2/(8*b)), Dc)
 print("  perdida de COURNOT = monopolio de la eficiente en Delta =", cruce)
 for d in (sp.Rational(4, 11), sp.Rational(5, 22)):
