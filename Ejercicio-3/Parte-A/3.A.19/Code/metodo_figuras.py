@@ -259,7 +259,7 @@ def figura_crudo(d):
   xtick={{1970,1975,...,2025}}, x tick label style={{/pgf/number format/1000 sep={{}}, font=\\footnotesize}},
   ytick={{0,5,10,15,20,25}}, y tick label style={{font=\\footnotesize}},
   axis lines*=left, clip=false,
-  legend style={{font=\\footnotesize, draw=none, fill=none, at={{(0.01,0.99)}}, anchor=north west, cells={{anchor=west}}, legend columns=3}},
+  legend style={{font=\\footnotesize, draw=none, fill=none, at={{(0.01,0.99)}}, anchor=north west, cells={{anchor=west}}, legend columns=3, /tikz/every even column/.append style={{column sep=0.5cm}}}},
   legend cell align=left,
 ]
 {sombras(26)}
@@ -279,6 +279,8 @@ def figura_consolas(d):
     filas = [x for x in d if x["figura"] == "metodo_consolas"]
     sony = [(int(float(x["periodo"])), float(x["valor"]), x["entidad"].split(": ")[1], "en venta: sí" in x["nota"]) for x in filas if x["entidad"].startswith("Sony")]
     nin = [(int(float(x["periodo"])), float(x["valor"]), x["entidad"].split(": ")[1], "en venta: sí" in x["nota"]) for x in filas if x["entidad"].startswith("Nintendo")]
+    # Rótulos que se apartan hacia un lado para no cruzarse con la barra vecina del mismo año o del siguiente.
+    ANCLAS = {"PlayStation 3": "south east", "Wii": "south west", "Wii U": "south east", "GameCube": "south west"}
     abrev = {"PlayStation": "PS", "PlayStation 2": "PS2", "PlayStation 3": "PS3", "PlayStation 4": "PS4", "PlayStation 5": "PS5"}
     lineas = []
     for serie, dx, color in ((sony, -0.3, "black"), (nin, 0.3, "black!45")):
@@ -287,7 +289,9 @@ def figura_consolas(d):
             lineas.append(f"  \\draw[{color}, line width=3.2pt] (axis cs:{x:.1f},0) -- (axis cs:{x:.1f},{v:.2f});")
             relleno = "white" if venta else color
             lineas.append(f"  \\fill[{relleno}, draw={color}, line width=0.8pt] (axis cs:{x:.1f},{v:.2f}) circle (2.2pt);")
-            lineas.append(f"  \\node[font=\\scriptsize, anchor=south] at (axis cs:{x:.1f},{v + 4:.2f}) {{{abrev.get(nombre, nombre)}}};")
+            ancla = ANCLAS.get(nombre, "south")
+            dxr = {"south": 0.0, "south east": 0.25, "south west": -0.25}[ancla]
+            lineas.append(f"  \\node[font=\\scriptsize, anchor={ancla}] at (axis cs:{x + dxr:.2f},{v + 4:.2f}) {{{abrev.get(nombre, nombre)}}};")
     txt = """% Consolas de sobremesa: unidades vendidas acumuladas de cada plataforma de Sony y de Nintendo, por año de lanzamiento
 % (Anexo I, apartado del método, el ejemplo de las consolas y el crudo). Millones de unidades.
 % Datos: Code/datos_3A19.xlsx (hoja Datos, figura metodo_consolas): Sony Interactive Entertainment (Business Data & Sales;
@@ -304,13 +308,13 @@ def figura_consolas(d):
   axis lines*=left, clip=false,
 ]
 """ + "\n".join(lineas) + """
-  % Leyenda
-  \\draw[black, line width=3.2pt] (axis cs:1983.2,170) -- (axis cs:1983.2,180);
-  \\node[font=\\footnotesize, anchor=west] at (axis cs:1983.6,175) {Sony};
-  \\draw[black!45, line width=3.2pt] (axis cs:1988.2,170) -- (axis cs:1988.2,180);
-  \\node[font=\\footnotesize, anchor=west] at (axis cs:1988.6,175) {Nintendo};
-  \\fill[white, draw=black, line width=0.8pt] (axis cs:1995.0,175) circle (2.2pt);
-  \\node[font=\\footnotesize, anchor=west] at (axis cs:1995.5,175) {a la venta};
+  % Leyenda, encima del área del gráfico
+  \\draw[black, line width=3.2pt] (axis cs:2003.2,192) -- (axis cs:2003.2,202);
+  \\node[font=\\footnotesize, anchor=west] at (axis cs:2003.6,197) {Sony};
+  \\draw[black!45, line width=3.2pt] (axis cs:2008.2,192) -- (axis cs:2008.2,202);
+  \\node[font=\\footnotesize, anchor=west] at (axis cs:2008.6,197) {Nintendo};
+  \\fill[white, draw=black, line width=0.8pt] (axis cs:2015.0,197) circle (2.2pt);
+  \\node[font=\\footnotesize, anchor=west] at (axis cs:2015.5,197) {a la venta};
 \\end{axis}
 \\end{tikzpicture}
 """
