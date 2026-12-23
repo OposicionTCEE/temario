@@ -161,3 +161,16 @@ for KK in [16, 20]:
     mAC = (1 - math.sqrt(1 - 4/KK))/2
     print("   K=%d: n*=%d ET(n*)=%.3fF; n^o=%d ET=%.3fF; monopolio %.3fF; coste medio %.3fF; primer optimo %.3fF" % (
         KK, nst, ETn[nst], max(ETn, key=ETn.get), max(ETn.values()), ETn[1], KK/2 - 1 - KK*mAC**2/2, KK/2 - 1))
+
+print("== IV.4.3 Tres empresas en (1/8, 1/2, 7/8): coste de desplazamiento exacto")
+R = sp.Rational
+zz = sp.symbols('zz')
+c_eq = (sp.integrate((zz - R(1, 8))**2, (zz, 0, R(13, 48))) + sp.integrate((zz - R(1, 2))**2, (zz, R(13, 48), R(35, 48)))
+        + sp.integrate((zz - R(7, 8))**2, (zz, R(35, 48), 1)))
+c_loc = (sp.integrate((zz - R(1, 8))**2, (zz, 0, R(5, 16))) + sp.integrate((zz - R(1, 2))**2, (zz, R(5, 16), R(11, 16)))
+         + sp.integrate((zz - R(7, 8))**2, (zz, R(11, 16), 1)))
+print("  equilibrio:", c_eq, "; posiciones con el mas proximo:", c_loc, "; optimo 1/108; cociente", float(c_eq/R(1, 108)))
+print("  parte de la posicion en el exceso:", float((c_loc - R(1, 108))/(c_eq - R(1, 108))))
+z1v = R(1, 8)
+print("  margenes:", (R(1, 2) - z1v)*(R(1, 2) + z1v/3), (R(1, 2) - z1v)*(R(1, 2) - z1v/3), "; frontera:", R(1, 4) + z1v/6)
+print("  n empresas en (2i-1)/(2n): lineal t/(4n), cuadratico t/(12 n^2); minimo de nF + t/(4n) en n = (1/2) sqrt(t/F)")
