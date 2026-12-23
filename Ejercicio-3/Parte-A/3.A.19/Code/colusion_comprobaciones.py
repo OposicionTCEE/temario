@@ -207,3 +207,11 @@ print('valor del castigo con gatillo en 9/17, por periodo:', sp.Rational(1, 9))
 titulo('III.4.5  Horizonte incierto: rho*delta >= delta crítico')
 for nombre, valor in [('BERTRAND n=2', sp.Rational(1, 2)), ('COURNOT n=2', sp.Rational(9, 17)), ('ABREU n=2', sp.Rational(9, 32))]:
     print(f'  {nombre}: hace falta rho > {valor} = {float(valor):.3f} aunque delta -> 1')
+
+titulo('III.4.1  Factorización de la condición con cantidad q (comprobación de la identidad del texto)')
+Lq = 4 * (n + 1)**2 * (1 - n * q) * q - (1 - d) * (n + 1)**2 * (1 - (n - 1) * q)**2 - 4 * d
+Rq = ((n + 1) * q - 1) * ((n + 1)**2 - d * (n + 3) * (n - 1) - (n + 1) * ((n + 1)**2 - d * (n - 1)**2) * q)
+print('diferencia entre los dos lados:', sp.expand(Lq - Rq))
+print('derivada de delta^B interior:', sp.factor(sp.diff((2 - l)**2 / (l**2 - 8 * l + 8), l)))
+print('corchete de la esquina - [(2-l)^2(l^2+l-1)+l^4]:',
+      sp.expand((2 * l - 1) * (1 + l) * (2 - l)**2 - 4 * l**2 * (1 - l) - ((2 - l)**2 * (l**2 + l - 1) + l**4)))
