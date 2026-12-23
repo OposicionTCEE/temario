@@ -69,41 +69,35 @@ Kk = 1/kap1 + 1/kap2
 xg = sp.solve(sp.Eq(x, (a - 2*b*x - c)*Kk), x)[0]
 print("  general: x^K =", sp.simplify(xg))
 
-print("== III.2.2 Frontera sin pagos laterales (a = 1, b = 1, c_1 = 0, c_2 = 0.2)")
-import math
+print("== III.2.2 Frontera sin pagos laterales (a = 1, b = 1, c_1 = 0, c_2 = 0.2); figura cartel_frontera")
+# OJO: el conjunto de beneficios alcanzables sin pagos no es convexo, de modo que maximizar Pi_1 + w Pi_2 solo da
+# las esquinas. La frontera se traza maximizando Pi_1 para cada Pi_2 dado, y la solucion de NASH, maximizando el
+# producto de NASH directamente sobre las cuotas.
+import numpy as np
+from scipy.optimize import minimize
 aa, bb, cc1, cc2 = 1.0, 1.0, 0.0, 0.2
-def prof(qa, qb):
-    p = aa - bb*(qa + qb)
+def prof(q):
+    qa, qb = q; p = aa - bb*(qa + qb)
     return (p - cc1)*qa, (p - cc2)*qb
-# Frontera: maximizar Pi_1 + w Pi_2 para cada peso w
-front = []
-for i in range(0, 4001):
-    w = i/1000.0
-    best = None
-    # condiciones de primer orden del problema ponderado, resueltas en rejilla fina
-    for j in range(0, 801):
-        qa = j/1600.0
-        # dada qa, la qb optima: derivada de Pi_1 + w Pi_2 respecto de qb = -b qa + w (a - c2 - b qa - 2 b qb) = 0
-        qb = max(0.0, (w*(aa - cc2 - bb*qa) - bb*qa)/(2*w*bb)) if w > 0 else 0.0
-        P1, P2 = prof(qa, qb)
-        val = P1 + w*P2
-        if best is None or val > best[0]:
-            best = (val, qa, qb, P1, P2)
-    front.append(best)
-# Cournot
-qc1 = (aa - 2*cc1 + cc2)/(3*bb); qc2 = (aa - 2*cc2 + cc1)/(3*bb)
-dC = prof(qc1, qc2)
-# NASH sin pagos laterales con desacuerdo de COURNOT
-nb = max(front, key=lambda t: (t[3] - dC[0])*(t[4] - dC[1]) if (t[3] > dC[0] and t[4] > dC[1]) else -1)
-print("  COURNOT: q =", round(qc1, 4), round(qc2, 4), " cuota 1 =", round(qc1/(qc1 + qc2), 4), " Pi =", [round(v, 4) for v in dC], " precio", round(aa - qc1 - qc2, 4))
-print("  NASH sin pagos: q =", round(nb[1], 4), round(nb[2], 4), " cuota 1 =", round(nb[1]/(nb[1] + nb[2]), 4), " Pi =", round(nb[3], 4), round(nb[4], 4),
-      " suma", round(nb[3] + nb[4], 4), " precio", round(aa - nb[1] - nb[2], 4))
-vNn = (aa - cc1)**2/(4*bb)
-G0 = vNn - dC[0] - dC[1]
-print("  Con pagos (UT): solo produce 1, q =", (aa - cc1)/(2*bb), " suma", vNn, " reparto NASH:", round(dC[0] + G0/2, 4), round(dC[1] + G0/2, 4))
-print("  perdida de beneficio conjunto por no poder pagar:", round(vNn - nb[3] - nb[4], 4), " (", round(100*(vNn - nb[3] - nb[4])/vNn, 2), "%)")
-# reparto igual de la produccion de monopolio de la ineficiente? precio de la empresa 1 y de la 2 preferidos con reparto por mitades
-print("  precios preferidos con reparto por mitades: p_1* =", (aa + cc1)/2, " p_2* =", (aa + cc2)/2)
+qC = ((aa - 2*cc1 + cc2)/(3*bb), (aa - 2*cc2 + cc1)/(3*bb)); dC = prof(qC)
+print("  COURNOT: q =", [round(v, 4) for v in qC], " Pi =", [round(v, 4) for v in dC])
+def frontera(u2):
+    mejor = None
+    for qb in np.linspace(1e-5, 0.4, 20001):
+        qa = (aa - cc2 - u2/qb)/bb - qb
+        if qa < 0: continue
+        P1 = (aa - bb*(qa + qb) - cc1)*qa
+        if mejor is None or P1 > mejor[0]: mejor = (P1, qa, qb)
+    return mejor
+for u2 in (0.005, 0.01, 0.02, 0.03, 0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.15):
+    P1, qa, qb = frontera(u2); print("  frontera: Pi_2 = %.4f  Pi_1 = %.4f" % (u2, P1))
+f = lambda q: -np.log(max(prof(q)[0] - dC[0], 1e-12)) - np.log(max(prof(q)[1] - dC[1], 1e-12))
+r = minimize(f, x0=[0.3, 0.15], method='Nelder-Mead', options={'xatol': 1e-10, 'fatol': 1e-12, 'maxiter': 20000})
+q = r.x; P = prof(q)
+print("  NASH sin pagos K': q = (%.4f, %.4f), precio %.4f, Pi = (%.4f, %.4f), suma %.4f, perdida %.2f%%, parte de la 2 en la cantidad %.3f"
+      % (q[0], q[1], aa - sum(q), P[0], P[1], sum(P), 100*(0.25 - sum(P))/0.25, q[1]/sum(q)))
+vNn = (aa - cc1)**2/(4*bb); G0 = vNn - dC[0] - dC[1]
+print("  NASH con pagos K (= SHAPLEY):", round(dC[0] + G0/2, 4), round(dC[1] + G0/2, 4), "; nucleo: de", (round(vNn - dC[1], 4), dC[1]), "a", (dC[0], round(vNn - dC[0], 4)))
 
 print("== III.2.3 Incentivo a enganar (unidades (a-c)^2/b; x^C = (a-c)/b normalizado a 1)")
 qK = sp.Rational(1, 4); qD = (1 - qK)/2
