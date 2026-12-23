@@ -38,7 +38,7 @@ def biseccion(f, a, b, it=200):
 
 def contorno(L, puntos=90):
     # extremos en n: donde el maximo en q de W(n, .) iguala L (a cada lado de n = mu E/(F + ...))
-    n_c = (mu - 1.0) * E / F  # n del primer rango: maximo global
+    n_c = (mu - 1.0) * E / F  # n del primer rango, donde W alcanza su maximo global
     n_lo = biseccion(lambda n: wmax_n(n) - L, 1e-3, n_c)
     n_hi = biseccion(lambda n: wmax_n(n) - L, n_c, 1e4)
     izq, der = [], []
@@ -85,7 +85,7 @@ tikz = r"""%% Los patrones del modelo de las variedades en el plano de la escala
 ]
   %% curvas de igual excedente
   \addplot[black!45, thin] coordinates {%s};
-  \addplot[black!45, thin, dashed] coordinates {%s};
+  \addplot[black!45, thin] coordinates {%s};
   \node[anchor=west, font=\scriptsize, text=black!60] at (axis cs:%.2f,%.2f) {$W^{*}$};
   \node[anchor=west, font=\scriptsize, text=black!60] at (axis cs:%.2f,%.2f) {$W^{\mathrm p}$};
 
@@ -105,7 +105,7 @@ tikz = r"""%% Los patrones del modelo de las variedades en el plano de la escala
 
   %% puntos
   \fill (axis cs:20,20) circle (1.7pt);
-  \node[anchor=north west, font=\scriptsize] at (axis cs:20.4,19.6) {$M$};
+  \node[anchor=north east, font=\scriptsize] at (axis cs:19.6,19.4) {$M$};
   \fill (axis cs:20,30) circle (1.7pt);
   \node[anchor=south west, font=\scriptsize] at (axis cs:20.4,30.3) {$O$};
   \fill (axis cs:13.333,30) circle (1.7pt);
