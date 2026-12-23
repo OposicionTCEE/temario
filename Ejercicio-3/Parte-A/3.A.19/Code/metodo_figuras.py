@@ -155,30 +155,31 @@ def extraer(ruta_ei, ruta_nin):
             datos.append(("metodo_crudo", "precio del crudo", "Mundo", int(a), round(float(fila["C"]), 2), "dólares de 2025 por barril", "EI2026", "T0", "deflactado con el IPC de Estados Unidos por la fuente"))
     # --- Consolas: Nintendo (libro histórico) y Sony (página oficial)
     nin = leer_hojas(ruta_nin)
+    lanzamiento, acumulado = {}, {}
     for hoja in nin.values():
         nombre = None
-        lanz = {}
-        for fila in hoja.values():
+        for k in sorted(hoja):
+            fila = hoja[k]
             a = (fila.get("A") or "").strip()
             if a and a not in ("Nintendo Co., Ltd.", "Consolidated Sales Transition by Region"):
                 nombre = a
+            if nombre not in NOMBRES_NINTENDO:
+                continue
             for v in fila.values():
                 if v and "released on" in str(v):
-                    lanz[nombre] = str(v).replace("released on", "").strip()
+                    lanzamiento.setdefault(nombre, str(v).replace("released on", "").strip())
             vals = [v for v in fila.values() if v not in (None, "")]
-            if nombre in NOMBRES_NINTENDO and "Hardware" in vals:
-                fila_hw = True
-            if nombre in NOMBRES_NINTENDO and "Total" in vals and not hasattr(extraer, "_v_" + nombre):
-                setattr(extraer, "_v_" + nombre, float(vals[-1]) / 100)
-            if nombre in lanz and nombre in NOMBRES_NINTENDO and not hasattr(extraer, "_l_" + nombre):
-                setattr(extraer, "_l_" + nombre, lanz[nombre])
+            # El primer «Total» de cada plataforma es el del hardware (después vienen los de software); su última
+            # celda es la venta acumulada, en decenas de miles de unidades.
+            if "Total" in vals and nombre not in acumulado:
+                acumulado[nombre] = float(vals[-1]) / 100
     for largo, corto in NOMBRES_NINTENDO.items():
-        fecha = getattr(extraer, "_l_" + largo)
+        fecha = lanzamiento[largo]
         anio = int(re.search(r"(19|20)\d\d", fecha).group(0))
         if corto in NINTENDO_IR_SEP2026:
             valor, a_fecha, fuente = NINTENDO_IR_SEP2026[corto], "30/09/2026", "NIN_IR; NIN_HIST"
         else:
-            valor, a_fecha, fuente = round(getattr(extraer, "_v_" + largo), 2), "31/03/2026", "NIN_HIST"
+            valor, a_fecha, fuente = round(acumulado[largo], 2), "31/03/2026", "NIN_HIST"
         en_venta = "sí" if corto in ("Switch", "Switch 2") else "no"
         datos.append(("metodo_consolas", "unidades vendidas acumuladas", "Nintendo: " + corto, anio, valor, "millones de unidades", fuente, "T3; T5", f"lanzamiento {fecha}; a {a_fecha}; en venta: {en_venta}"))
     for plat, fecha, anio, valor, a_fecha, fuente, trat, en_venta in CONSOLAS_SONY:
